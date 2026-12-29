@@ -200,8 +200,10 @@ class FXVanillaOption:
         df_d_del = domestic_curve.df(self.delivery_dt) / df_d_value
         df_f_del = foreign_curve.df(self.delivery_dt) / df_f_value
 
-        r_d = -np.log(df_d_del / df_d_spot) / t_exp
-        r_f = -np.log(df_f_del / df_f_spot) / t_exp
+        # On the expiry date both periods are empty, so floor the time
+        t_rate = np.maximum(t_exp, G_SMALL)
+        r_d = -np.log(df_d_del / df_d_spot) / t_rate
+        r_f = -np.log(df_f_del / df_f_spot) / t_rate
 
         # Forward FX rate for the delivery date
         f0t = s0 * (df_f_del / df_f_spot) / (df_d_del / df_d_spot)
@@ -489,6 +491,7 @@ class FXVanillaOption:
             if self._is_american():
                 return self._american_tree(s0, t_exp, r_d, r_f, volatility)["gamma"]
 
+            t_exp = np.maximum(t_exp, G_SMALL)
             ln_s0_k = np.log(s0 / k)
             sqrt_t = np.sqrt(t_exp)
             den = volatility * sqrt_t
@@ -539,6 +542,7 @@ class FXVanillaOption:
                 v_dn = self._american_tree(s0, t_exp, r_d, r_f, volatility - bump)
                 return (v_up["value"] - v_dn["value"]) / (2.0 * bump)
 
+            t_exp = np.maximum(t_exp, G_SMALL)
             ln_s0_k = np.log(s0 / k)
             sqrt_t = np.sqrt(t_exp)
             den = volatility * sqrt_t
@@ -584,6 +588,7 @@ class FXVanillaOption:
             if self._is_american():
                 return self._american_tree(s0, t_exp, r_d, r_f, vol)["theta"]
 
+            t_exp = np.maximum(t_exp, G_SMALL)
             ln_s0_k = np.log(s0 / k)
             sqrt_t = np.sqrt(t_exp)
             den = vol * sqrt_t
@@ -625,7 +630,10 @@ class FXVanillaOption:
         dom_df = domestic_curve.df(self.delivery_dt) / domestic_curve.df(spot_dt)
         for_df = foreign_curve.df(self.delivery_dt) / foreign_curve.df(spot_dt)
 
-        return t_exp, -np.log(dom_df) / t_exp, -np.log(for_df) / t_exp
+        # On the expiry date both periods are empty, so floor the time
+        t_rate = np.maximum(t_exp, G_SMALL)
+
+        return t_exp, -np.log(dom_df) / t_rate, -np.log(for_df) / t_rate
 
     ###########################################################################
 
