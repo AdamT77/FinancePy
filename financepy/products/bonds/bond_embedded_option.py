@@ -146,8 +146,14 @@ class BondEmbeddedOption:
         cpn_times = []
         cpn_amounts = []
 
-        for flow_dt in self.bond.payment_dts[1:]:
+        for pcd, flow_dt in zip(self.bond.cpn_dts, self.bond.payment_dts[1:]):
             if flow_dt > settle_dt:
+                # The tree needs the previous coupon date, at a negative time, to
+                # get the interest already accrued at settlement
+                if len(cpn_times) == 0 and pcd < settle_dt:
+                    cpn_times.append((pcd - settle_dt) / G_DAYS_IN_YEAR)
+                    cpn_amounts.append(0.0)
+
                 cpn_time = (flow_dt - settle_dt) / G_DAYS_IN_YEAR
                 cpn_times.append(cpn_time)
                 cpn_amounts.append(cpn)
