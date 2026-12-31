@@ -379,7 +379,7 @@ class EquityCliquetOption(EquityOption):
         model: Model,
         num_paths: int = 200_000,
         seed: int = 4242,
-    ):
+    ) -> MCResult:
         """Value the cliquet option using Monte Carlo simulation.
 
         The stock is simulated exactly under Black-Scholes from reset date

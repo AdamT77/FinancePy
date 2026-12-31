@@ -385,7 +385,7 @@ class EquityVanillaOption:
         num_paths: int = 10000,
         seed: int = 4242,
         use_sobol: int = 0,
-    ):
+    ) -> MCResult:
 
         t_exp = option_years(value_dt, self.expiry_dt)
 
@@ -427,7 +427,7 @@ class EquityVanillaOption:
         num_paths: int = 10000,
         seed: int = 4242,
         use_sobol: int = 0,
-    ):
+    ) -> MCResult:
 
         t_exp = option_years(value_dt, self.expiry_dt)
 
@@ -469,7 +469,7 @@ class EquityVanillaOption:
         num_paths: int = 10000,
         seed: int = 4242,
         use_sobol: int = 0,
-    ):
+    ) -> MCResult:
 
         t_exp = option_years(value_dt, self.expiry_dt)
 
@@ -511,7 +511,7 @@ class EquityVanillaOption:
         num_paths: int = 10000,
         seed: int = 4242,
         use_sobol: int = 0,
-    ):
+    ) -> MCResult:
 
         t_exp = option_years(value_dt, self.expiry_dt)
 
@@ -553,7 +553,7 @@ class EquityVanillaOption:
         num_paths: int = 10000,
         seed: int = 4242,
         use_sobol: int = 0,
-    ):
+    ) -> MCResult:
 
         t_exp = option_years(value_dt, self.expiry_dt)
 
@@ -595,7 +595,7 @@ class EquityVanillaOption:
         num_paths: int = 10000,
         seed: int = 4242,
         use_sobol: int = 0,
-    ):
+    ) -> MCResult:
         """Value European style call or put option using Monte Carlo. This is
         mainly for educational purposes. Sobol numbers can be used."""
 
