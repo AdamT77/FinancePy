@@ -222,8 +222,23 @@ class CDSOption:
     def implied_volatility(self, value_dt: Date, issuer_curve: DiscountCurve, option_value):
         """Calculate the implied CDS option volatility from a price."""
         arg_tuple = (self, value_dt, issuer_curve, option_value)
-        sigma = optimize.newton(_fvol, x0=0.3, args=arg_tuple, tol=1e-6, maxiter=50)
-        return sigma
+
+        # The value rises with the volatility, so the root is found between zero
+        # and a volatility that is too high. Newton steps can overshoot to a
+        # negative volatility when the option is away from the money.
+        diff = _fvol(0.0, *arg_tuple)
+        if diff > 1e-10 * self.notional:
+            raise FinError("Option value is below its value at zero volatility")
+        if diff >= 0.0:
+            return 0.0
+
+        high = 0.3
+        while _fvol(high, *arg_tuple) < 0.0:
+            high *= 2.0
+            if high > 100.0:
+                raise FinError("Option value is too high for any volatility")
+
+        return optimize.brentq(_fvol, 0.0, high, args=arg_tuple, xtol=1e-10)
 
     ###########################################################################
 
