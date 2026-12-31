@@ -1,6 +1,9 @@
 # Copyright (C) 2018, 2019, 2020 Dominic O'Kane
 
+import pytest
+
 from financepy.utils.date import Date
+from financepy.utils.error import FinError
 from financepy.products.credit.cds_option import CDSOption
 
 from .helpers import build_full_issuer_curve
@@ -50,3 +53,30 @@ def test_cds_option_repr():
 
     cds_option = CDSOption(expiry_dt, maturity_dt, 0.015, notional)
     assert "STRIKE SPREAD: 150.0bp" in repr(cds_option)
+
+
+@pytest.mark.parametrize("knockout", [True, False])
+@pytest.mark.parametrize("is_payer", [True, False])
+@pytest.mark.parametrize("volatility", [0.2, 0.5, 0.8, 1.5])
+@pytest.mark.parametrize("strike", [100, 190, 300, 400])
+def test_implied_volatility_away_from_the_money(strike, volatility, is_payer, knockout):
+    """The forward spread is 190bp"""
+    expiry = Date(20, 6, 2014)
+    option = CDSOption(expiry, maturity_dt, strike / 10000.0, notional, is_payer, knockout)
+    v = option.value(value_dt, issuer_curve, volatility)
+    vol = option.implied_volatility(value_dt, issuer_curve, v)
+    assert vol == pytest.approx(volatility, abs=1e-6)
+
+
+def test_implied_volatility_of_an_impossible_price():
+
+    option = CDSOption(expiry_dt, maturity_dt, 0.01, notional)
+    v0 = option.value(value_dt, issuer_curve, 0.0)
+
+    assert option.implied_volatility(value_dt, issuer_curve, v0) == 0.0
+
+    with pytest.raises(FinError, match="zero volatility"):
+        option.implied_volatility(value_dt, issuer_curve, 0.9 * v0)
+
+    with pytest.raises(FinError, match="too high"):
+        option.implied_volatility(value_dt, issuer_curve, notional)
